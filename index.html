@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Retro Duck Hunt IT</title>
+    <style>
+        body {
+            background: #0f0f0f;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        #ui {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 30px;
+            border: 2px solid #00ff41;
+            margin-bottom: 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        #game-container {
+            position: relative;
+            /* Размеры подстроены под стандартный квадрат пиксель-арта */
+            width: 800px;
+            height: 800px;
+            background: url('room.png') no-repeat center center;
+            background-size: contain;
+            border: 4px solid #333;
+        }
+
+        .duck-trigger {
+            position: absolute;
+            width: 45px;  /* Размер зоны клика */
+            height: 45px;
+            cursor: pointer;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            /* border: 1px solid rgba(255,0,0,0.3); */ /* РАСКОММЕНТИРУЙ ЭТО, ЧТОБЫ ВИДЕТЬ ЗОНЫ ПРИ НАСТРОЙКЕ */
+        }
+
+        .duck-trigger.found {
+            background-image: url('duck.png'); /* ТВОЯ УТКА */
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0) rotate(-20deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        #win-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 1s;
+        }
+
+        .saul-card {
+            width: 400px;
+            border: 4px solid #ff9d00;
+            background: #1a1a1a;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 157, 0, 0.5);
+        }
+
+        .saul-card img { width: 100%; display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="ui">Найдено багов: <span id="counter">0</span> / 23</div>
+
+    <div id="game-container">
+        <div id="targets"></div>
+
+        <div id="win-overlay">
+            <div class="saul-card">
+                <img src="saul.png" alt="Saul Goodman">
+                <div style="padding: 20px; color: white;">
+                    <h2 style="color: #ff9d00; margin-top: 0;">DEBUG COMPLETE!</h2>
+                    <p>Ты вычистил все 23 бага!</p>
+                    <p style="font-weight: bold;">YOU ARE THE BEST IT SPECIALIST!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const container = document.getElementById('targets');
+    const counterDisplay = document.getElementById('counter');
+    let foundCount = 0;
+    const totalDucks = 23;
+
+    // Настройка координат (top %, left %)
+    // Ты можешь менять эти цифры, чтобы утки совпали с объектами на твоем фото
+    const positions = [
+        {t: 21, l: 71}, {t: 21, l: 83}, {t: 36, l: 70}, {t: 36, l: 84}, // Полки
+        {t: 15, l: 42}, {t: 15, l: 56}, {t: 51, l: 40}, {t: 51, l: 55}, // Окно
+        {t: 75, l: 72}, {t: 75, l: 88}, {t: 85, l: 75}, {t: 85, l: 85}, // Кровать
+        {t: 65, l: 12}, {t: 65, l: 25}, {t: 55, l: 18}, {t: 72, l: 20}, // Стол
+        {t: 85, l: 45}, {t: 78, l: 52}, // Около стула
+        {t: 28, l: 8},  {t: 15, l: 12}, // Картина
+        {t: 48, l: 30}, // Настольная лампа
+        {t: 42, l: 91}, // Лампа на полке
+        {t: 90, l: 5}   // Скрытый угол
+    ];
+
+    positions.forEach(pos => {
+        const duck = document.createElement('div');
+        duck.className = 'duck-trigger';
+        duck.style.top = pos.t + '%';
+        duck.style.left = pos.l + '%';
+        
+        duck.onclick = function() {
+            if (!this.classList.contains('found')) {
+                this.classList.add('found');
+                foundCount++;
+                counterDisplay.innerText = foundCount;
+
+                if (foundCount === totalDucks) {
+                    setTimeout(() => {
+                        document.getElementById('win-overlay').style.display = 'flex';
+                    }, 400);
+                }
+            }
+        };
+        container.appendChild(duck);
+    });
+</script>
+
+</body>
+</html>
